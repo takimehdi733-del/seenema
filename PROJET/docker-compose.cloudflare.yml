@@ -1,0 +1,17 @@
+# Optional overlay for Cloudflare Tunnel (token mode).
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.cloudflare.yml up -d --build
+#
+# Requires CLOUDFLARE_TUNNEL_TOKEN in .env (token from Cloudflare Zero Trust dashboard).
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: seenema-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - seenema-net

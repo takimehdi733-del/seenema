@@ -1,0 +1,32 @@
+name: seenema
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: seenema-web
+    restart: unless-stopped
+    ports:
+      # Bind to localhost only. Cloudflare Tunnel will reach the container via Docker network.
+      # To expose on your LAN too, change to "${SEENEMA_HTTP_PORT:-8080}:80"
+      - "127.0.0.1:${SEENEMA_HTTP_PORT:-8080}:80"
+    environment:
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:8080}
+      RAPIDAPI_IMDB_KEY: ${RAPIDAPI_IMDB_KEY:-}
+      RAPIDAPI_IMDB_HOST: ${RAPIDAPI_IMDB_HOST:-imdb236.p.rapidapi.com}
+      IMDB_API_BASE: ${IMDB_API_BASE:-https://imdb236.p.rapidapi.com/api/imdb}
+      BINGEAPI_BASE: ${BINGEAPI_BASE:-https://bingeapi.st}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - seenema-net
+
+networks:
+  seenema-net:
+    name: seenema-net
+    driver: bridge

@@ -1,0 +1,12 @@
+# Named Cloudflare Tunnel config (alternative to token mode).
+# 1. Copy to docker/cloudflared/config.yml
+# 2. Put your tunnel credentials JSON in docker/cloudflared/credentials/
+# 3. Replace <TUNNEL_ID> and your domain.
+
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/credentials/<TUNNEL_ID>.json
+
+ingress:
+  - hostname: seenema.example.com
+    service: http://web:80
+  - service: http_status:404
